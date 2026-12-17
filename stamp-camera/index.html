@@ -25,6 +25,7 @@
     --accent: #ffcc33;
     --ok: #34c759;
     --warn: #ffb020;
+    --danger: #ff6b6b;
     --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -40,6 +41,7 @@
     word-break: keep-all; /* 한글 단어 중간에서 줄이 안 바뀌게 */
   }
   button, label[role="button"] { font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; }
+  .opt { font-weight: 400; opacity: .75; }
 
   .top { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 12px; }
   .top h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
@@ -51,10 +53,14 @@
     position: absolute; top: 10px; left: 10px; font-size: 12px; font-weight: 600;
     padding: 4px 9px; border-radius: 999px; background: rgba(0, 0, 0, .5); color: #fff;
   }
+  .preview .tag.manual { background: var(--accent); color: #111; }
 
   .field { margin-top: 16px; transition: opacity .2s; }
   .field.off { opacity: .45; }
-  .field > label, .field > .flabel { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 2px 6px; }
+  .field > label, .flabel { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 2px 6px; }
+  .flabel-row { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 6px; }
+  .flabel-row .flabel { margin: 0; }
+  .linkbtn { border: none; background: none; color: var(--accent); font-size: 13px; font-weight: 600; padding: 4px 2px; }
   .row { display: flex; gap: 8px; }
   .input {
     flex: 1; min-width: 0; width: 100%;
@@ -65,11 +71,13 @@
   }
   .input::placeholder { color: #6c727b; }
   .input:focus { border-color: var(--accent); }
+  .input::-webkit-date-and-time-value { text-align: left; }
   .iconbtn {
     flex: none; width: 50px; border-radius: 12px; border: 1px solid var(--line);
     background: var(--field); color: var(--text); display: grid; place-items: center;
   }
   .iconbtn:active { background: #2a2e34; }
+  .iconbtn[hidden] { display: none; }
   .iconbtn.spin svg { animation: spin .7s linear; }
   .status { display: flex; align-items: flex-start; gap: 7px; margin: 7px 2px 0; font-size: 12.5px; line-height: 1.45; color: var(--sub); }
   .status .dot { flex: none; width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; background: var(--sub); }
@@ -77,6 +85,19 @@
   .status.info .dot { background: var(--accent); }
   .status.warn { color: var(--warn); }
   .status.warn .dot { background: var(--warn); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips.scroll { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding-bottom: 2px; }
+  .chips.scroll::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; padding: 10px 15px; border-radius: 999px; font-size: 15px;
+    border: 1px solid var(--line); background: var(--field); color: var(--text);
+  }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+  .chip.add { border-style: dashed; color: var(--sub); }
+  .chip .n { margin-left: 5px; font-weight: 400; opacity: .65; }
+  .chip { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .chips.scroll .chip { max-width: 220px; }
 
   .switches { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
   .switch { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; font-size: 15px; }
@@ -96,8 +117,6 @@
   .timebox .manual { display: flex; gap: 8px; padding: 0 12px 12px; }
   .timebox .manual[hidden] { display: none; }
   .timebox .manual .input { flex: 1 1 0; min-height: 50px; padding: 13px 10px 13px 12px; text-align: left; }
-  .input::-webkit-date-and-time-value { text-align: left; }
-  .preview .tag.manual { background: var(--accent); color: #111; }
 
   .note { margin: 18px 4px 0; font-size: 12px; line-height: 1.6; color: var(--sub); }
 
@@ -106,21 +125,36 @@
     padding: 18px 16px calc(env(safe-area-inset-bottom) + 12px);
     background: linear-gradient(to top, var(--bg) 72%, rgba(14, 15, 17, 0));
   }
+  .dock-inner { display: flex; gap: 10px; max-width: 528px; margin: 0 auto; }
+  .archive-btn {
+    position: relative; flex: none; width: 78px; height: 60px; border-radius: 18px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    font-size: 12px; font-weight: 600;
+  }
+  .archive-btn b {
+    position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 6px;
+    border-radius: 999px; background: var(--accent); color: #111; font-size: 12px; display: grid; place-items: center;
+  }
+  .archive-btn b:empty { display: none; }
   .shutter {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    width: 100%; max-width: 528px; height: 60px; margin: 0 auto;
+    flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px;
     border-radius: 18px; background: var(--accent); color: #111; font-size: 18px; font-weight: 700;
     box-shadow: 0 6px 20px rgba(255, 204, 51, .18);
   }
-  .shutter:active { transform: scale(.98); }
+  .shutter:active, .archive-btn:active { transform: scale(.98); }
   .vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
 
+  /* 전체 화면 창 */
   .sheet {
     position: fixed; inset: 0; z-index: 10; background: #000;
     display: flex; flex-direction: column;
     padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
   }
   .sheet[hidden] { display: none; }
+  .sheet.page { background: var(--bg); }
+  #places { z-index: 11; }
+  #viewer { z-index: 12; }
   .sheet-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; }
   .sheet-top .title { font-size: 16px; font-weight: 600; }
   .iconbtn.plain { width: 44px; height: 44px; border: none; background: transparent; }
@@ -132,7 +166,9 @@
   }
   .busy[hidden] { display: none; }
   .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .18); border-top-color: var(--accent); animation: spin .8s linear infinite; }
-  .hint { padding: 10px 16px 0; text-align: center; font-size: 12.5px; color: var(--sub); }
+  .saved { padding: 10px 16px 0; text-align: center; font-size: 13px; font-weight: 600; color: var(--ok); }
+  .saved.warn { color: var(--warn); }
+  .hint { padding: 6px 16px 0; text-align: center; font-size: 12.5px; color: var(--sub); }
   .hint b { color: var(--text); font-weight: 600; }
   .sheet-actions { display: flex; gap: 10px; padding: 12px 16px 14px; }
   .btn {
@@ -141,8 +177,65 @@
   }
   .btn.primary { background: var(--accent); color: #111; }
   .btn.ghost { background: #24272d; color: #fff; }
+  .btn.danger { background: rgba(255, 107, 107, .14); color: var(--danger); }
+  .btn.sm { flex: none; height: 48px; padding: 0 14px; font-size: 14px; border-radius: 12px; white-space: nowrap; }
   .btn:active { transform: scale(.98); }
   .btn:disabled { opacity: .4; }
+  .btn[hidden] { display: none; }
+
+  /* 보관함 */
+  .tools { padding: 0 16px 10px; }
+  .searchbox { position: relative; }
+  .searchbox svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--sub); pointer-events: none; }
+  .searchbox .input { padding-left: 40px; }
+  .tip { margin: 6px 4px 0; font-size: 12px; line-height: 1.5; color: var(--sub); }
+  .daterow { margin-top: 10px; align-items: center; }
+  .daterow .dlabel { flex: none; width: 34px; font-size: 13px; font-weight: 600; color: var(--sub); }
+  .daterow .input { min-height: 46px; padding: 10px 12px; }
+  .daterow .iconbtn { height: 46px; }
+  .tools .chips { margin-top: 12px; }
+  .page-body { flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 0 16px 16px; }
+  .day { margin-top: 14px; }
+  .day h3 { display: flex; justify-content: space-between; margin: 0 2px 8px; font-size: 14px; font-weight: 600; color: var(--sub); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .thumb { position: relative; aspect-ratio: 1; padding: 0; border: none; border-radius: 8px; overflow: hidden; background: #222; color: #fff; }
+  .thumb img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .thumb .cap {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 7px 6px; text-align: left;
+    font-size: 11px; line-height: 1.3; background: linear-gradient(transparent, rgba(0, 0, 0, .75));
+    overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  }
+  .thumb .cap b { display: block; font-size: 13px; }
+  .thumb .mt { position: absolute; top: 5px; right: 5px; padding: 1px 6px; border-radius: 6px; background: var(--accent); color: #111; font-size: 10.5px; font-weight: 700; }
+  .empty { padding: 48px 16px; text-align: center; font-size: 14px; line-height: 1.7; color: var(--sub); }
+  .empty.small { padding: 18px 8px; }
+  .more { width: 100%; margin-top: 16px; height: 48px; }
+  .foot { display: flex; align-items: center; gap: 12px; padding: 10px 16px 12px; border-top: 1px solid var(--line); }
+  .foot-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; font-size: 12.5px; color: var(--sub); }
+  .foot-info span:first-child { font-size: 14px; font-weight: 600; color: var(--text); }
+  .foot .btn { flex: none; height: 48px; padding: 0 18px; font-size: 15px; }
+
+  /* 사진 보기 */
+  .vinfo { padding: 12px 18px 0; font-size: 14px; line-height: 1.55; color: var(--sub); }
+  .vinfo .vplace { font-size: 17px; font-weight: 700; color: var(--text); }
+  .badge { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: rgba(255, 204, 51, .16); color: var(--accent); font-size: 12px; font-weight: 600; }
+
+  /* 장소 관리 */
+  .plist { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+  .pitem { display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  .pitem .txt { flex: 1; min-width: 0; }
+  .pitem .name { font-size: 16px; font-weight: 700; }
+  .pitem .sub { margin-top: 3px; font-size: 12.5px; color: var(--sub); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .addbtn { width: 100%; margin-top: 12px; height: 52px; }
+  .addbtn[hidden] { display: none; }
+  .pform { margin-top: 14px; padding: 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  .pform[hidden] { display: none; }
+  .pf-title { font-size: 16px; font-weight: 700; }
+  .pf-label { display: block; margin: 14px 2px 6px; font-size: 13px; font-weight: 600; color: var(--sub); }
+  .locrow { align-items: center; }
+  .loctext { flex: 1; font-size: 14px; }
+  .pf-actions { display: flex; gap: 8px; margin-top: 18px; }
+  .pf-actions .btn { height: 50px; }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 100px); z-index: 20;
@@ -167,6 +260,15 @@
 </section>
 
 <div class="field">
+  <div class="flabel-row">
+    <span class="flabel">장소</span>
+    <button id="openPlaces" class="linkbtn" type="button">장소 관리</button>
+  </div>
+  <div id="placeChips" class="chips"></div>
+  <p id="placeStatus" class="status"><span class="dot"></span><span id="placeStatusText"></span></p>
+</div>
+
+<div class="field">
   <div class="flabel">날짜·시간</div>
   <div class="switches timebox">
     <label class="switch"><span>자동으로 설정</span><input id="autoTime" type="checkbox" checked></label>
@@ -179,9 +281,10 @@
 </div>
 
 <div class="field" id="addrField">
-  <label for="addr">주소</label>
+  <label for="addr">주소 <span class="opt">직접 써도 돼요 (예: 단양)</span></label>
   <div class="row">
-    <input id="addr" class="input" type="text" placeholder="위치를 찾으면 자동으로 채워져요" autocomplete="off" enterkeyhint="done">
+    <input id="addr" class="input" type="text" list="addrList" placeholder="위치를 찾으면 자동으로 채워져요" autocomplete="off" enterkeyhint="done">
+    <datalist id="addrList"></datalist>
     <button id="refresh" class="iconbtn" type="button" aria-label="현재 위치로 주소 다시 찾기">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
     </button>
@@ -195,19 +298,27 @@
 </div>
 
 <p class="note">
-  사진은 어디에도 올라가지 않고 이 휴대폰 안에서만 만들어져요.
+  사진과 보관함은 이 휴대폰 안에만 저장되고 어디에도 올라가지 않아요.
   주소를 찾을 때만 위치 좌표를 OpenStreetMap에 보내요.<br>
   주소 정보 © OpenStreetMap 기여자
 </p>
 
 <div class="dock">
-  <label for="file" class="shutter" role="button">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
-    촬영하기
-  </label>
+  <div class="dock-inner">
+    <button id="openArchive" class="archive-btn" type="button" aria-label="보관함 열기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      보관함
+      <b id="archiveCount"></b>
+    </button>
+    <label for="file" class="shutter" role="button">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+      촬영하기
+    </label>
+  </div>
 </div>
 <input id="file" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1">
 
+<!-- 찍은 사진 -->
 <div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="찍은 사진">
   <div class="sheet-top">
     <button id="close" class="iconbtn plain" type="button" aria-label="닫기">
@@ -220,13 +331,109 @@
     <img id="resultImg" alt="날짜와 주소가 들어간 사진">
     <div id="busy" class="busy"><div class="spinner"></div><span>사진에 정보 넣는 중…</span></div>
   </div>
-  <p class="hint">사진 저장 → <b>이미지 저장</b>을 누르면 사진 앱에 들어가요</p>
+  <p id="savedNote" class="saved"></p>
+  <p class="hint">사진 앱에도 넣으려면 사진 저장 → <b>이미지 저장</b>을 누르세요</p>
   <div class="sheet-actions">
     <label for="file" class="btn ghost" role="button">다시 찍기</label>
     <button id="save" class="btn primary" type="button">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
       사진 저장
     </button>
+  </div>
+</div>
+
+<!-- 보관함 -->
+<div id="archive" class="sheet page" hidden role="dialog" aria-modal="true" aria-label="보관함">
+  <div class="sheet-top">
+    <button id="archiveClose" class="iconbtn plain" type="button" aria-label="닫기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="title">보관함</span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="tools">
+    <div class="searchbox">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="q" class="input" type="search" placeholder="장소나 날짜로 찾기" autocomplete="off" enterkeyhint="search" aria-label="장소나 날짜로 찾기">
+    </div>
+    <p class="tip">예: 복지관 12월 16일 · 12/16 · 어제 · 목요일 · 14시</p>
+    <div class="row daterow">
+      <span class="dlabel">날짜</span>
+      <input id="qDate" class="input" type="date" aria-label="날짜로 찾기">
+      <button id="qDateClear" class="iconbtn" type="button" aria-label="날짜 지우기" hidden>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div id="placeFilter" class="chips scroll"></div>
+  </div>
+  <div id="archiveList" class="page-body"></div>
+  <div class="foot">
+    <div class="foot-info"><span id="archiveInfo"></span><span id="storageInfo"></span></div>
+    <button id="shareAll" class="btn primary" type="button">한꺼번에 저장</button>
+  </div>
+</div>
+
+<!-- 보관한 사진 보기 -->
+<div id="viewer" class="sheet" hidden role="dialog" aria-modal="true" aria-label="보관한 사진">
+  <div class="sheet-top">
+    <button id="viewerClose" class="iconbtn plain" type="button" aria-label="닫기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <span class="title">사진 보기</span>
+    <button id="vDelete" class="iconbtn plain" type="button" aria-label="보관함에서 지우기">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 13h10l1-13"/><path d="M9 7V4h6v3"/></svg>
+    </button>
+  </div>
+  <div class="imgwrap">
+    <img id="vImg" alt="보관한 사진">
+    <div id="vBusy" class="busy"><div class="spinner"></div></div>
+  </div>
+  <div class="vinfo">
+    <div id="vPlace" class="vplace"></div>
+    <div id="vTime"></div>
+    <div id="vAddr"></div>
+  </div>
+  <div class="sheet-actions">
+    <button id="vSave" class="btn primary" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+      사진 앱에 저장
+    </button>
+  </div>
+</div>
+
+<!-- 장소 관리 -->
+<div id="places" class="sheet page" hidden role="dialog" aria-modal="true" aria-label="장소 관리">
+  <div class="sheet-top">
+    <button id="placesClose" class="iconbtn plain" type="button" aria-label="닫기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="title">장소 관리</span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="page-body">
+    <p class="tip">자주 가는 장소를 등록해 두면, 그 근처에서 찍은 사진이 자동으로 장소별로 정리돼요. 주소를 적어 두면 그 주소가 사진에 찍혀요.</p>
+    <div id="placeList" class="plist"></div>
+    <button id="placeAdd" class="btn ghost addbtn" type="button">+ 새 장소 추가</button>
+    <div id="placeForm" class="pform" hidden>
+      <div id="pfTitle" class="pf-title">새 장소</div>
+      <label class="pf-label" for="pfName">이름</label>
+      <input id="pfName" class="input" type="text" maxlength="20" placeholder="예: ○○복지관" autocomplete="off" enterkeyhint="done">
+      <label class="pf-label" for="pfAddr">사진에 찍을 주소 <span class="opt">(비우면 자동으로 찾은 주소)</span></label>
+      <div class="row">
+        <input id="pfAddr" class="input" type="text" placeholder="예: 경기도 성남시 분당구 불정로 6" autocomplete="off" enterkeyhint="done">
+        <button id="pfUseAddr" class="btn ghost sm" type="button">지금 주소</button>
+      </div>
+      <div class="pf-label">위치 <span class="opt">(등록하면 근처에서 자동으로 골라요)</span></div>
+      <div class="row locrow">
+        <span id="pfLocText" class="loctext">아직 없어요</span>
+        <button id="pfLoc" class="btn ghost sm" type="button">지금 위치로 등록</button>
+      </div>
+      <div class="pf-actions">
+        <button id="pfDelete" class="btn danger sm" type="button" hidden>지우기</button>
+        <button id="pfCancel" class="btn ghost" type="button">취소</button>
+        <button id="pfSave" class="btn primary" type="button">저장</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -243,46 +450,89 @@
     set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* 저장 공간 없음: 무시 */ } }
   };
 
+  // 화면 요소 만들기 (이름·주소 같은 글자는 textContent로만 넣음)
+  function h(tag, attrs, ...kids) {
+    const n = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') n.className = v;
+        else if (k === 'text') n.textContent = v;
+        else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+        else n.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const kid of kids.flat()) if (kid != null && kid !== false) n.append(kid);
+    return n;
+  }
+
   const el = {
     preview: $('#preview'), previewTag: $('#previewTag'),
+    placeChips: $('#placeChips'), placeStatus: $('#placeStatus'), placeStatusText: $('#placeStatusText'), openPlaces: $('#openPlaces'),
     autoTime: $('#autoTime'), manualTime: $('#manualTime'), dateIn: $('#dateIn'), timeIn: $('#timeIn'),
     timeStatus: $('#timeStatus'), timeStatusText: $('#timeStatusText'),
-    addrField: $('#addrField'), addr: $('#addr'), refresh: $('#refresh'),
+    addrField: $('#addrField'), addr: $('#addr'), addrList: $('#addrList'), refresh: $('#refresh'),
     status: $('#status'), statusText: $('#statusText'),
     showAddr: $('#showAddr'), showCoords: $('#showCoords'), file: $('#file'),
-    sheet: $('#sheet'), resultImg: $('#resultImg'), busy: $('#busy'),
-    save: $('#save'), close: $('#close'), toast: $('#toast')
+    openArchive: $('#openArchive'), archiveCount: $('#archiveCount'),
+    sheet: $('#sheet'), resultImg: $('#resultImg'), busy: $('#busy'), savedNote: $('#savedNote'),
+    save: $('#save'), close: $('#close'),
+    archive: $('#archive'), archiveClose: $('#archiveClose'), q: $('#q'), qDate: $('#qDate'), qDateClear: $('#qDateClear'),
+    placeFilter: $('#placeFilter'), archiveList: $('#archiveList'), archiveInfo: $('#archiveInfo'),
+    storageInfo: $('#storageInfo'), shareAll: $('#shareAll'),
+    viewer: $('#viewer'), viewerClose: $('#viewerClose'), vImg: $('#vImg'), vBusy: $('#vBusy'),
+    vPlace: $('#vPlace'), vTime: $('#vTime'), vAddr: $('#vAddr'), vSave: $('#vSave'), vDelete: $('#vDelete'),
+    places: $('#places'), placesClose: $('#placesClose'), placeList: $('#placeList'), placeAdd: $('#placeAdd'),
+    placeForm: $('#placeForm'), pfTitle: $('#pfTitle'), pfName: $('#pfName'), pfAddr: $('#pfAddr'), pfUseAddr: $('#pfUseAddr'),
+    pfLoc: $('#pfLoc'), pfLocText: $('#pfLocText'), pfDelete: $('#pfDelete'), pfCancel: $('#pfCancel'), pfSave: $('#pfSave'),
+    toast: $('#toast')
   };
 
   // iOS Safari 캔버스 최대 면적(약 1677만 화소)보다 작게
   const MAX_PX = 16000000;
+  const ARCHIVE_LONG = 2400;   // 보관함 사본의 긴 변 (글자가 충분히 읽히는 크기)
+  const THUMB_SHORT = 320;     // 목록 미리보기의 짧은 변
+  const PLACE_RADIUS = 300;    // 등록한 장소에서 이 거리(m) 안이면 자동으로 고름
+  const SHARE_MAX = 30;        // 한꺼번에 저장할 수 있는 장수
+  const LIST_PAGE = 120;       // 보관함 목록을 한 번에 보여 주는 장수
   const FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
   const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
   const pad2 = (n) => String(n).padStart(2, '0');
 
   const state = {
-    manual: store.get('manual', false), // 주소를 직접 입력했는지
-    autoTime: store.get('autoTime', true), // 날짜·시간 자동 설정 (기본값)
-    timeOffset: store.get('timeOffset', 0), // 직접 지정한 시각 - 실제 시각 (밀리초)
+    manual: store.get('manual', false),       // 주소를 직접 입력했는지
+    autoTime: store.get('autoTime', true),    // 날짜·시간 자동 설정 (기본값)
+    timeOffset: store.get('timeOffset', 0),   // 직접 지정한 시각 - 실제 시각 (밀리초)
     pos: null,          // { lat, lon, acc, time }
+    osmAddress: '',     // 위치로 자동으로 찾은 주소
     geoAt: null,        // 마지막으로 주소를 찾은 좌표
     geoError: null,
     geocoding: false,
     watchId: null,
     lastReq: 0,
     retryTimer: null,
-    blob: null, url: null, name: ''
+    placeId: null,      // 지금 고른 장소 (null = 기타)
+    placePicked: false, // 장소를 손으로 골랐는지
+    placeDist: null,
+    blob: null, url: null, name: '',
+    placeFilter: 'all', results: [], shown: LIST_PAGE, prepared: null,
+    viewing: null, vUrl: null, vBlob: null,
+    editingId: null, formLoc: null
   };
+
+  let places = store.get('places', []); // [{ id, name, address, lat, lon, acc }]
+  const placeById = (id) => (id ? places.find((p) => p.id === id) || null : null);
+  const savePlaces = () => store.set('places', places);
 
   /* ---------- 날짜 ---------- */
   function fmt(d) {
     const y = d.getFullYear(), mo = pad2(d.getMonth() + 1), da = pad2(d.getDate());
-    const h = pad2(d.getHours()), mi = pad2(d.getMinutes()), s = pad2(d.getSeconds());
+    const hh = pad2(d.getHours()), mi = pad2(d.getMinutes()), s = pad2(d.getSeconds());
     return {
-      time: `${h}:${mi}`,
+      time: `${hh}:${mi}`,
       date: `${y}.${mo}.${da}`,
       weekday: `${WEEKDAYS[d.getDay()]}요일`,
-      file: `${y}${mo}${da}_${h}${mi}${s}`
+      file: `${y}${mo}${da}_${hh}${mi}${s}`
     };
   }
 
@@ -392,10 +642,10 @@
 
   function applyManualTime(keepSeconds) {
     const [y, mo, d] = el.dateIn.value.split('-').map(Number);
-    const [h, mi] = el.timeIn.value.split(':').map(Number);
-    if (!y || !mo || !d || Number.isNaN(h) || Number.isNaN(mi)) return; // 아직 다 안 고른 값은 무시
+    const [hh, mi] = el.timeIn.value.split(':').map(Number);
+    if (!y || !mo || !d || Number.isNaN(hh) || Number.isNaN(mi)) return; // 아직 다 안 고른 값은 무시
     const sec = keepSeconds ? stampNow().getSeconds() : 0;
-    state.timeOffset = new Date(y, mo - 1, d, h, mi, sec).getTime() - Date.now();
+    state.timeOffset = new Date(y, mo - 1, d, hh, mi, sec).getTime() - Date.now();
     store.set('timeOffset', state.timeOffset);
     renderPreview();
   }
@@ -406,10 +656,9 @@
     el.manualTime.hidden = !manual;
     el.previewTag.textContent = manual ? '시간 직접 지정 중' : '이렇게 찍혀요';
     el.previewTag.classList.toggle('manual', manual);
-    el.timeStatusText.textContent = manual
-      ? '지정한 시각부터 시계가 계속 흘러가요. 다 쓰면 자동으로 다시 켜 두세요.'
-      : '휴대폰 시계를 그대로 써요';
-    el.timeStatus.className = 'status ' + (manual ? 'info' : 'ok');
+    setStatusOn(el.timeStatus, el.timeStatusText,
+      manual ? '지정한 시각부터 시계가 계속 흘러가요. 다 쓰면 자동으로 다시 켜 두세요.' : '휴대폰 시계를 그대로 써요',
+      manual ? 'info' : 'ok');
   }
 
   /* ---------- 미리보기 ---------- */
@@ -439,16 +688,131 @@
   }
 
   /* ---------- 상태 표시 ---------- */
-  function setStatus(text, kind) {
-    el.statusText.textContent = text;
-    el.status.className = 'status' + (kind ? ' ' + kind : '');
+  function setStatusOn(box, textEl, text, kind) {
+    textEl.textContent = text;
+    box.className = 'status' + (kind ? ' ' + kind : '');
   }
+  const setStatus = (text, kind) => setStatusOn(el.status, el.statusText, text, kind);
+
   function updateStatus() {
-    if (state.manual) return setStatus('직접 입력한 주소예요. 오른쪽 버튼을 누르면 현재 위치로 다시 찾아요.', 'info');
+    if (state.manual) return setStatus('직접 입력한 주소예요. 오른쪽 버튼을 누르면 자동으로 돌아가요.', 'info');
+    const p = placeById(state.placeId);
+    if (p && p.address) return setStatus(`'${p.name}' 장소에 저장해 둔 주소예요.`, 'ok');
     if (state.geoError) return setStatus(state.geoError, 'warn');
     if (!state.pos) return setStatus('위치 찾는 중…');
     if (!el.addr.value.trim()) return setStatus('주소 찾는 중…');
     setStatus(`현재 위치 기준 · 오차 약 ${Math.round(state.pos.acc)}m`, 'ok');
+  }
+
+  /* ---------- 장소 ---------- */
+  function nearestPlace(pos) {
+    let best = null, bestD = Infinity;
+    for (const p of places) {
+      if (p.lat == null || p.lon == null) continue;
+      const d = dist(pos, p);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return best && bestD <= PLACE_RADIUS ? { place: best, d: bestD } : null;
+  }
+
+  function autoPickPlace() {
+    if (state.placePicked) return;
+    const m = state.pos ? nearestPlace(state.pos) : null;
+    state.placeId = m ? m.place.id : null;
+    state.placeDist = m ? m.d : null;
+  }
+
+  const placeHasAddress = () => { const p = placeById(state.placeId); return !!(p && p.address); };
+  const autoAddress = () => { const p = placeById(state.placeId); return (p && p.address) || state.osmAddress || ''; };
+
+  const norm = (s) => String(s || '').replace(/\s+/g, ' ').trim();
+  const manualText = () => (state.manual ? norm(el.addr.value) : '');
+
+  // 보관함에서 어떤 이름으로 정리할지: 손으로 고른 등록 장소 > 직접 쓴 주소(예: 단양) > 근처 등록 장소 > 기타
+  function currentCategory() {
+    const p = placeById(state.placeId);
+    const typed = manualText();
+    if (p && (state.placePicked || !typed)) return { place: p };
+    if (typed) return { custom: typed };
+    return {};
+  }
+  const categoryLabel = (c) => (c.place ? c.place.name : c.custom || '기타');
+
+  // 직접 쓴 주소는 다음에 다시 고르기 쉽게 최근 목록으로 남김
+  function rememberManual(text) {
+    if (!text) return;
+    store.set('recentManual', [text, ...store.get('recentManual', []).filter((x) => x !== text)].slice(0, 12));
+    renderAddrList();
+  }
+  function renderAddrList() {
+    el.addrList.replaceChildren(...store.get('recentManual', []).map((t) => h('option', { value: t })));
+  }
+
+  // 주소 칸: 직접 입력 > 고른 장소의 주소 > 위치로 찾은 주소
+  function refreshAddrField() {
+    if (state.manual || document.activeElement === el.addr) return;
+    el.addr.value = autoAddress();
+  }
+
+  function pickPlace(id) {
+    state.placeId = id;
+    state.placePicked = true;
+    state.placeDist = null;
+    refreshAddrField();
+    maybeGeocode();
+    updatePlaceUI();
+    updateStatus();
+    renderPreview();
+  }
+
+  // 직접 쓴 주소 버튼: 등록 장소 대신 직접 쓴 이름으로 정리
+  function pickCustom() {
+    state.placeId = null;
+    state.placePicked = true;
+    updatePlaceUI();
+    updateStatus();
+    renderPreview();
+  }
+
+  let chipSig = '';
+  function updatePlaceUI(force) {
+    const cat = currentCategory();
+    const typed = manualText();
+    const sig = JSON.stringify([cat.place ? cat.place.id : null, cat.custom || null, typed, places.map((p) => [p.id, p.name])]);
+    if (force || sig !== chipSig) {
+      chipSig = sig;
+      const chips = places.map((p) => h('button', {
+        type: 'button', class: 'chip' + (cat.place === p ? ' on' : ''), text: p.name, onclick: () => pickPlace(p.id)
+      }));
+      if (typed) {
+        chips.push(h('button', { type: 'button', class: 'chip' + (cat.custom ? ' on' : ''), text: '✎ ' + typed, onclick: pickCustom }));
+      } else if (places.length) {
+        chips.push(h('button', { type: 'button', class: 'chip' + (!cat.place ? ' on' : ''), text: '기타', onclick: () => pickPlace(null) }));
+      }
+      if (!places.length) {
+        chips.push(h('button', { type: 'button', class: 'chip add', text: '+ 장소 등록하기', onclick: () => { openPlaces(); openPlaceForm(null); } }));
+      }
+      el.placeChips.replaceChildren(...chips);
+    }
+    const p = cat.place;
+    let text, kind = '';
+    if (cat.custom) { text = `직접 쓴 '${cat.custom}' 이름으로 보관함에 정리돼요.`; kind = 'info'; }
+    else if (!places.length) text = '자주 가는 장소를 등록하면 찍은 사진이 장소별로 정리돼요. 주소 칸에 직접 쓴 이름(예: 단양)으로도 정리돼요.';
+    else if (state.placePicked) { text = p ? `직접 골랐어요. '${p.name}' 장소로 정리돼요.` : "직접 골랐어요. '기타'로 정리돼요."; kind = 'info'; }
+    else if (p) { text = `가까운 '${p.name}' 장소를 자동으로 골랐어요 (약 ${Math.round(state.placeDist || 0)}m).`; kind = 'ok'; }
+    else if (!state.pos && state.geoError) { text = '위치를 못 찾고 있어요. 장소를 직접 눌러서 골라 주세요.'; kind = 'warn'; }
+    else if (!state.pos) text = '위치를 찾으면 가까운 장소를 자동으로 골라요.';
+    else text = "등록한 장소 근처가 아니라서 '기타'로 정리돼요.";
+    setStatusOn(el.placeStatus, el.placeStatusText, text, kind);
+  }
+
+  function placesChanged() {
+    autoPickPlace();
+    refreshAddrField();
+    maybeGeocode();
+    updatePlaceUI(true);
+    updateStatus();
+    renderPreview();
   }
 
   /* ---------- 위치 ---------- */
@@ -468,7 +832,10 @@
     const { latitude: lat, longitude: lon, accuracy: acc } = p.coords;
     state.pos = { lat, lon, acc, time: Date.now() };
     state.geoError = null;
+    autoPickPlace();
     maybeGeocode();
+    refreshAddrField();
+    updatePlaceUI();
     updateStatus();
     renderPreview();
   }
@@ -479,13 +846,14 @@
     } else if (!state.pos) {
       state.geoError = '위치를 아직 못 찾았어요. 밖으로 나가 보거나 주소를 직접 입력해 주세요.';
     }
+    updatePlaceUI();
     updateStatus();
   }
   function dist(a, b) {
     const R = 6371000, rad = (x) => x * Math.PI / 180;
     const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
-    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
-    return 2 * R * Math.asin(Math.sqrt(h));
+    const q = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(q));
   }
 
   /* ---------- 좌표 → 주소 (OpenStreetMap Nominatim) ---------- */
@@ -528,13 +896,14 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const j = await res.json();
       const text = formatKoAddress(j.address, j.display_name);
-      if (!state.manual && text) {
-        el.addr.value = text;
+      if (text) {
+        state.osmAddress = text;
         state.geoAt = { lat: p.lat, lon: p.lon };
         state.geoError = null;
+        refreshAddrField();
       }
     } catch (e) {
-      if (!state.manual) {
+      if (!state.manual && !placeHasAddress()) {
         state.geoError = navigator.onLine === false
           ? '인터넷 연결이 없어 주소를 못 찾았어요. 주소를 직접 입력해도 돼요.'
           : '주소를 못 찾았어요. 오른쪽 버튼을 다시 누르거나 직접 입력해 주세요.';
@@ -548,14 +917,255 @@
   }
 
   function maybeGeocode() {
-    if (state.manual || !state.pos) return;
-    if (state.geoAt && el.addr.value.trim() && dist(state.geoAt, state.pos) < 30) return; // 30m 안 움직였으면 그대로
-    const wait = 5000 - (Date.now() - state.lastReq);                                     // 5초에 한 번까지만
+    if (state.manual || placeHasAddress() || !state.pos) return;                        // 주소가 이미 정해져 있으면 안 찾음
+    if (state.geoAt && state.osmAddress && dist(state.geoAt, state.pos) < 30) return;  // 30m 안 움직였으면 그대로
+    const wait = 5000 - (Date.now() - state.lastReq);                                   // 5초에 한 번까지만
     if (wait > 0) {
       if (!state.retryTimer) state.retryTimer = setTimeout(() => { state.retryTimer = null; maybeGeocode(); }, wait);
       return;
     }
     geocode();
+  }
+
+  /* ---------- 보관함 저장소 (IndexedDB, 휴대폰 안) ---------- */
+  const DB = (() => {
+    let dbp = null;
+    function open() {
+      if (!dbp) {
+        dbp = new Promise((resolve, reject) => {
+          const req = indexedDB.open('stampcam', 1);
+          req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' }); // 정보 + 작은 미리보기
+            if (!db.objectStoreNames.contains('images')) db.createObjectStore('images');                    // 보관용 사진
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => { dbp = null; reject(req.error); };
+        });
+      }
+      return dbp;
+    }
+    function run(stores, mode, fn) {
+      return open().then((db) => new Promise((resolve, reject) => {
+        const t = db.transaction(stores, mode);
+        const req = fn(t);
+        t.oncomplete = () => resolve(req ? req.result : undefined);
+        t.onerror = () => reject(t.error);
+        t.onabort = () => reject(t.error);
+      }));
+    }
+    return {
+      add: (meta, img) => run(['photos', 'images'], 'readwrite', (t) => { t.objectStore('photos').put(meta); t.objectStore('images').put(img, meta.id); }),
+      all: () => run(['photos'], 'readonly', (t) => t.objectStore('photos').getAll()),
+      image: (id) => run(['images'], 'readonly', (t) => t.objectStore('images').get(id)),
+      remove: (id) => run(['photos', 'images'], 'readwrite', (t) => { t.objectStore('photos').delete(id); t.objectStore('images').delete(id); })
+    };
+  })();
+
+  let archiveItems = [];
+  const thumbUrls = new Map();
+
+  async function loadArchive() {
+    archiveItems = (await DB.all()).sort((a, b) => b.time - a.time);
+    updateArchiveCount();
+  }
+  function updateArchiveCount() {
+    el.archiveCount.textContent = archiveItems.length ? String(archiveItems.length) : '';
+  }
+  function thumbUrl(r) {
+    if (!thumbUrls.has(r.id)) thumbUrls.set(r.id, URL.createObjectURL(new Blob([r.thumb], { type: 'image/jpeg' })));
+    return thumbUrls.get(r.id);
+  }
+  function placeLabel(r) {
+    const p = placeById(r.placeId);
+    return p ? p.name : (r.placeName || r.customPlace || '기타');
+  }
+  // 보관함 분류 열쇠: 등록 장소 id / 'c:직접 쓴 이름' / 'etc'
+  function catKey(r) {
+    if (placeById(r.placeId)) return r.placeId;
+    if (r.customPlace) return 'c:' + r.customPlace;
+    return 'etc';
+  }
+  const fileName = (r) => `stamp_${fmt(new Date(r.time)).file}.jpg`;
+
+  async function archivePhoto(meta, out) {
+    const rec = Object.assign({}, meta, { w: out.w, h: out.h, thumb: await out.thumb.arrayBuffer() });
+    const img = await out.archive.arrayBuffer();
+    await DB.add(rec, img);
+    archiveItems.push(rec);
+    archiveItems.sort((a, b) => b.time - a.time);
+    updateArchiveCount();
+    // 휴대폰 공간이 부족해도 보관함을 함부로 지우지 말라고 요청
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  }
+
+  /* ---------- 검색 ---------- */
+  // "복지관 12월 16일", "12/16", "2026.12.16", "어제", "목요일", "14시", "14:30" 같은 말을 알아들음
+  function parseQuery(raw) {
+    const f = {};
+    let s = ' ' + raw.trim() + ' ';
+    const setDay = (d) => { f.y = d.getFullYear(); f.m = d.getMonth() + 1; f.d = d.getDate(); };
+    const rules = [
+      [/(\d{4})\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})\s*일?/g, (m) => { f.y = +m[1]; f.m = +m[2]; f.d = +m[3]; }],
+      [/(\d{1,2})\s*월\s*(\d{1,2})\s*일/g, (m) => { f.m = +m[1]; f.d = +m[2]; }],
+      [/(\d{1,2}):(\d{2})/g, (m) => { f.hh = +m[1]; f.mi = +m[2]; }],
+      [/(^|[^\d])(\d{1,2})\s*[.\/]\s*(\d{1,2})(?!\d)/g, (m) => { f.m = +m[2]; f.d = +m[3]; return m[1]; }],
+      [/(\d{4})\s*년/g, (m) => { f.y = +m[1]; }],
+      [/(\d{1,2})\s*월/g, (m) => { f.m = +m[1]; }],
+      [/(\d{1,2})\s*일/g, (m) => { f.d = +m[1]; }],
+      [/(\d{1,2})\s*시/g, (m) => { f.hh = +m[1]; }],
+      [/오늘/g, () => setDay(new Date())],
+      [/어제/g, () => setDay(new Date(Date.now() - 864e5))],
+      [/(그제|그저께)/g, () => setDay(new Date(Date.now() - 2 * 864e5))],
+      [/([월화수목금토일])요일/g, (m) => { f.wd = WEEKDAYS.indexOf(m[1]); }]
+    ];
+    for (const [re, fn] of rules) {
+      s = s.replace(re, (...m) => { const keep = fn(m); return (typeof keep === 'string' ? keep : '') + ' '; });
+    }
+    const words = s.split(/\s+/).filter(Boolean).map((w) => w.toLowerCase());
+    return { f, words };
+  }
+
+  function matchQuery(r, q) {
+    const d = new Date(r.time), f = q.f;
+    if (f.y != null && d.getFullYear() !== f.y) return false;
+    if (f.m != null && d.getMonth() + 1 !== f.m) return false;
+    if (f.d != null && d.getDate() !== f.d) return false;
+    if (f.wd != null && f.wd >= 0 && d.getDay() !== f.wd) return false;
+    if (f.hh != null && d.getHours() !== f.hh) return false;
+    if (f.mi != null && d.getMinutes() !== f.mi) return false;
+    if (q.words.length) {
+      const hay = `${placeLabel(r)} ${r.customPlace || ''} ${r.address || ''} ${r.manualTime ? '직접' : ''}`.toLowerCase();
+      const hayTight = hay.replace(/\s+/g, '');
+      return q.words.every((w) => hay.includes(w) || hayTight.includes(w));
+    }
+    return true;
+  }
+
+  function matchDay(r, day) {
+    if (!day) return true;
+    const [y, m, d] = day.split('-').map(Number);
+    const t = new Date(r.time);
+    return t.getFullYear() === y && t.getMonth() + 1 === m && t.getDate() === d;
+  }
+
+  const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+
+  function thumbEl(r) {
+    const d = new Date(r.time), f = fmt(d);
+    return h('button', { type: 'button', class: 'thumb', 'aria-label': `${placeLabel(r)} ${f.date} ${f.time}`, onclick: () => openViewer(r) },
+      h('img', { src: thumbUrl(r), alt: '', loading: 'lazy', decoding: 'async' }),
+      h('span', { class: 'cap' }, h('b', { text: f.time }), placeLabel(r)),
+      r.manualTime ? h('span', { class: 'mt', text: '직접' }) : null);
+  }
+
+  function renderArchive() {
+    const q = parseQuery(el.q.value);
+    const day = el.qDate.value;
+    el.qDateClear.hidden = !day;
+    const base = archiveItems.filter((r) => matchDay(r, day) && matchQuery(r, q));
+
+    // 장소 필터: 등록 장소 → 직접 쓴 이름(최근 순) → 기타. 개수는 검색·날짜 조건을 반영
+    const customs = [];
+    for (const r of archiveItems) {
+      const k = catKey(r);
+      if (k.startsWith('c:') && !customs.includes(r.customPlace)) customs.push(r.customPlace);
+    }
+    const validKeys = ['all', 'etc', ...places.map((p) => p.id), ...customs.map((c) => 'c:' + c)];
+    if (!validKeys.includes(state.placeFilter)) state.placeFilter = 'all';
+    const counts = new Map();
+    for (const r of base) { const k = catKey(r); counts.set(k, (counts.get(k) || 0) + 1); }
+    const fchip = (label, key) => h('button', {
+      type: 'button', class: 'chip' + (state.placeFilter === key ? ' on' : ''),
+      onclick: () => { state.placeFilter = key; state.shown = LIST_PAGE; renderArchive(); }
+    }, label, h('span', { class: 'n', text: String(key === 'all' ? base.length : counts.get(key) || 0) }));
+    el.placeFilter.replaceChildren(
+      fchip('전체', 'all'),
+      ...places.map((p) => fchip(p.name, p.id)),
+      ...customs.map((c) => fchip('✎ ' + c, 'c:' + c)),
+      fchip('기타', 'etc')
+    );
+
+    const list = base.filter((r) => state.placeFilter === 'all' || catKey(r) === state.placeFilter);
+    state.results = list;
+    state.prepared = null;
+    updateShareBtn();
+
+    const frag = document.createDocumentFragment();
+    if (!archiveItems.length) {
+      frag.append(h('div', { class: 'empty' }, '아직 보관된 사진이 없어요.', h('br'), '찍은 사진은 여기에 장소별로 자동 저장돼요.'));
+    } else if (!list.length) {
+      frag.append(h('div', { class: 'empty', text: '찾는 사진이 없어요. 검색어나 날짜, 장소를 바꿔 보세요.' }));
+    } else {
+      const perDay = new Map();
+      for (const r of list) { const k = dayKey(r.time); perDay.set(k, (perDay.get(k) || 0) + 1); }
+      let curKey = null, grid = null;
+      for (const r of list.slice(0, state.shown)) {
+        const k = dayKey(r.time);
+        if (k !== curKey) {
+          curKey = k;
+          const d = new Date(r.time);
+          grid = h('div', { class: 'grid' });
+          frag.append(h('section', { class: 'day' },
+            h('h3', null, h('span', { text: `${fmt(d).date} (${WEEKDAYS[d.getDay()]})` }), h('span', { text: `${perDay.get(k)}장` })),
+            grid));
+        }
+        grid.append(thumbEl(r));
+      }
+      if (list.length > state.shown) {
+        frag.append(h('button', {
+          type: 'button', class: 'btn ghost more', text: `더 보기 (${list.length - state.shown}장 남음)`,
+          onclick: () => { state.shown += LIST_PAGE; renderArchive(); }
+        }));
+      }
+    }
+    el.archiveList.replaceChildren(frag);
+    const filtered = list.length !== archiveItems.length;
+    el.archiveInfo.textContent = filtered ? `찾은 사진 ${list.length}장 / 전체 ${archiveItems.length}장` : `전체 ${archiveItems.length}장`;
+  }
+
+  async function updateStorageInfo() {
+    try {
+      const e = await navigator.storage.estimate();
+      el.storageInfo.textContent = `보관함 용량 약 ${Math.max(1, Math.round(e.usage / 1048576))}MB 사용 중`;
+    } catch (e) {
+      el.storageInfo.textContent = '';
+    }
+  }
+
+  function updateShareBtn() {
+    const n = state.results.length;
+    el.shareAll.disabled = n === 0;
+    el.shareAll.textContent = state.prepared ? `${state.prepared.length}장 저장하기` : `${n}장 한꺼번에 저장`;
+  }
+
+  /* ---------- 저장 / 공유 ---------- */
+  function download(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  // 아이폰에서는 공유 화면이 열리고, 거기서 '이미지 저장'을 누르면 사진 앱에 들어감
+  async function shareFiles(files, rethrowNotAllowed) {
+    if (!(navigator.canShare && navigator.canShare({ files }))) {
+      for (const f of files) download(f, f.name);
+      return;
+    }
+    try {
+      await navigator.share({ files });
+      toast('완료!');
+    } catch (e) {
+      if (e && e.name === 'AbortError') return;
+      if (rethrowNotAllowed && e && e.name === 'NotAllowedError') throw e;
+      console.error(e);
+      toast('저장 화면을 열지 못했어요. 다시 눌러 주세요.');
+    }
   }
 
   /* ---------- 촬영 → 사진 만들기 ---------- */
@@ -568,29 +1178,51 @@
     });
   }
 
+  const toJpeg = (c, q) => new Promise((resolve, reject) =>
+    c.toBlob((b) => (b ? resolve(b) : reject(new Error('사진을 만들지 못했어요'))), 'image/jpeg', q));
+
+  async function scaledJpeg(src, k, q) {
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(src.width * k));
+    c.height = Math.max(1, Math.round(src.height * k));
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(src, 0, 0, c.width, c.height);
+    try { return await toJpeg(c, q); } finally { c.width = c.height = 1; }
+  }
+
+  // 원본 크기(사진 앱 저장용) + 보관함 사본 + 목록 미리보기를 한 번에 만듦
   async function stampFile(file, info) {
     const src = URL.createObjectURL(file);
     try {
       const img = await loadImg(src);
-      let w = img.naturalWidth, h = img.naturalHeight;
-      const k = Math.min(1, Math.sqrt(MAX_PX / (w * h)));
-      w = Math.floor(w * k); h = Math.floor(h * k);
+      let w = img.naturalWidth, hgt = img.naturalHeight;
+      const k = Math.min(1, Math.sqrt(MAX_PX / (w * hgt)));
+      w = Math.floor(w * k); hgt = Math.floor(hgt * k);
       const c = document.createElement('canvas');
-      c.width = w; c.height = h;
+      c.width = w; c.height = hgt;
       const ctx = c.getContext('2d');
-      ctx.drawImage(img, 0, 0, w, h);
-      drawStamp(ctx, w, h, info);
-      const blob = await new Promise((resolve, reject) =>
-        c.toBlob((b) => (b ? resolve(b) : reject(new Error('사진을 만들지 못했어요'))), 'image/jpeg', 0.92));
-      c.width = c.height = 1; // iOS 메모리 바로 돌려주기
-      return blob;
+      ctx.drawImage(img, 0, 0, w, hgt);
+      drawStamp(ctx, w, hgt, info);
+      try {
+        const full = await toJpeg(c, 0.92);
+        const archive = await scaledJpeg(c, Math.min(1, ARCHIVE_LONG / Math.max(w, hgt)), 0.85);
+        const thumb = await scaledJpeg(c, Math.min(1, THUMB_SHORT / Math.min(w, hgt)), 0.72);
+        return { full, archive, thumb, w, h: hgt };
+      } finally {
+        c.width = c.height = 1; // iOS 메모리 바로 돌려주기
+      }
     } finally {
       URL.revokeObjectURL(src);
     }
   }
 
-  function openSheet() { el.sheet.hidden = false; document.documentElement.classList.add('lock'); }
-  function closeSheet() { el.sheet.hidden = true; document.documentElement.classList.remove('lock'); }
+  /* ---------- 창 열고 닫기 ---------- */
+  const allSheets = () => [el.sheet, el.archive, el.viewer, el.places];
+  const anySheet = () => allSheets().some((s) => !s.hidden);
+  function syncLock() { document.documentElement.classList.toggle('lock', anySheet()); }
+  function showSheet(s) { s.hidden = false; syncLock(); }
+  function hideSheet(s) { s.hidden = true; syncLock(); if (!anySheet()) renderPreview(); }
 
   function setResult(blob, time) {
     if (state.url) URL.revokeObjectURL(state.url);
@@ -608,15 +1240,41 @@
     const base = file.lastModified && Math.abs(now - file.lastModified) < 10 * 60 * 1000 ? file.lastModified : now;
     const time = stampNow(base);
     const info = currentInfo(time);
-    openSheet();
+    const cat = currentCategory();
+    const meta = {
+      id: 'p' + now.toString(36) + Math.random().toString(36).slice(2, 6),
+      time: time.getTime(),
+      real: base,
+      manualTime: !state.autoTime,
+      placeId: cat.place ? cat.place.id : null,
+      placeName: cat.place ? cat.place.name : '',
+      customPlace: cat.custom || '',
+      address: el.addr.value.trim(),
+      lat: state.pos ? state.pos.lat : null,
+      lon: state.pos ? state.pos.lon : null,
+      acc: state.pos ? state.pos.acc : null
+    };
+    showSheet(el.sheet);
     el.busy.hidden = false;
     el.save.disabled = true;
+    el.savedNote.textContent = '';
+    el.savedNote.classList.remove('warn');
     try {
-      setResult(await stampFile(file, info), time);
+      const out = await stampFile(file, info);
+      setResult(out.full, time);
       el.save.disabled = false;
+      try {
+        await archivePhoto(meta, out);
+        rememberManual(cat.custom);
+        el.savedNote.textContent = `✓ 보관함에 저장했어요 · ${categoryLabel(cat)}`;
+      } catch (err) {
+        console.error(err);
+        el.savedNote.textContent = '보관함에 저장하지 못했어요. 사진 저장으로 사진 앱에 꼭 넣어 두세요.';
+        el.savedNote.classList.add('warn');
+      }
     } catch (err) {
       console.error(err);
-      closeSheet();
+      hideSheet(el.sheet);
       toast('사진을 처리하지 못했어요. 다시 찍어 주세요.');
     } finally {
       el.busy.hidden = true;
@@ -624,32 +1282,213 @@
     }
   });
 
-  /* ---------- 저장 ---------- */
-  function download() {
-    const a = document.createElement('a');
-    a.href = state.url;
-    a.download = state.name;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-  }
-
-  el.save.addEventListener('click', async () => {
+  el.save.addEventListener('click', () => {
     if (!state.blob) return;
-    const file = new File([state.blob], state.name, { type: 'image/jpeg' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file] });
-        toast('완료!');
-      } catch (e) {
-        if (e && e.name !== 'AbortError') download();
+    shareFiles([new File([state.blob], state.name, { type: 'image/jpeg' })]);
+  });
+  el.close.addEventListener('click', () => hideSheet(el.sheet));
+
+  /* ---------- 보관함 화면 ---------- */
+  el.openArchive.addEventListener('click', () => {
+    state.shown = LIST_PAGE;
+    renderArchive();
+    showSheet(el.archive);
+    el.archiveList.scrollTop = 0;
+    updateStorageInfo();
+  });
+  el.archiveClose.addEventListener('click', () => hideSheet(el.archive));
+
+  let searchTimer = null;
+  el.q.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { state.shown = LIST_PAGE; renderArchive(); }, 150);
+  });
+  el.q.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.q.blur(); });
+  el.qDate.addEventListener('change', () => { state.shown = LIST_PAGE; renderArchive(); });
+  el.qDate.addEventListener('input', () => { state.shown = LIST_PAGE; renderArchive(); });
+  el.qDateClear.addEventListener('click', () => { el.qDate.value = ''; state.shown = LIST_PAGE; renderArchive(); });
+
+  el.shareAll.addEventListener('click', async () => {
+    if (state.prepared) {
+      const files = state.prepared;
+      state.prepared = null;
+      updateShareBtn();
+      return shareFiles(files);
+    }
+    const list = state.results;
+    if (!list.length) return;
+    if (list.length > SHARE_MAX) {
+      toast(`한 번에 ${SHARE_MAX}장까지 저장할 수 있어요. 장소나 날짜로 좁혀 주세요.`);
+      return;
+    }
+    el.shareAll.disabled = true;
+    el.shareAll.textContent = '준비 중…';
+    try {
+      const files = [];
+      for (const r of list) {
+        const buf = await DB.image(r.id);
+        if (buf) files.push(new File([buf], fileName(r), { type: 'image/jpeg' }));
       }
-    } else {
-      download();
+      try {
+        await shareFiles(files, true);
+        updateShareBtn();
+      } catch (e) {
+        // 불러오는 사이에 아이폰이 '버튼 누름'을 잊어버린 경우: 한 번 더 누르게 함
+        state.prepared = files;
+        updateShareBtn();
+        toast('준비됐어요. 버튼을 한 번 더 눌러 주세요.');
+      }
+    } catch (e) {
+      console.error(e);
+      toast('사진을 불러오지 못했어요.');
+      updateShareBtn();
+    } finally {
+      el.shareAll.disabled = state.results.length === 0;
     }
   });
 
-  el.close.addEventListener('click', closeSheet);
+  /* ---------- 보관한 사진 보기 ---------- */
+  async function openViewer(r) {
+    state.viewing = r;
+    const d = new Date(r.time), f = fmt(d);
+    el.vPlace.textContent = placeLabel(r);
+    el.vTime.replaceChildren(`${f.date} (${WEEKDAYS[d.getDay()]}) ${f.time}`,
+      r.manualTime ? h('span', { class: 'badge', text: '직접 지정한 시간' }) : '');
+    el.vAddr.textContent = r.address || '주소 없음';
+    el.vImg.removeAttribute('src');
+    el.vBusy.hidden = false;
+    el.vSave.disabled = true;
+    showSheet(el.viewer);
+    try {
+      const buf = await DB.image(r.id);
+      if (state.viewing !== r) return;
+      if (!buf) throw new Error('사진 없음');
+      if (state.vUrl) URL.revokeObjectURL(state.vUrl);
+      state.vBlob = new Blob([buf], { type: 'image/jpeg' });
+      state.vUrl = URL.createObjectURL(state.vBlob);
+      el.vImg.src = state.vUrl;
+      el.vSave.disabled = false;
+    } catch (e) {
+      console.error(e);
+      toast('사진을 불러오지 못했어요.');
+    } finally {
+      el.vBusy.hidden = true;
+    }
+  }
+  el.viewerClose.addEventListener('click', () => { state.viewing = null; hideSheet(el.viewer); });
+  el.vSave.addEventListener('click', () => {
+    if (!state.vBlob || !state.viewing) return;
+    shareFiles([new File([state.vBlob], fileName(state.viewing), { type: 'image/jpeg' })]);
+  });
+  el.vDelete.addEventListener('click', async () => {
+    const r = state.viewing;
+    if (!r) return;
+    if (!confirm('이 사진을 보관함에서 지울까요?\n사진 앱에 저장해 둔 사진은 그대로 남아요.')) return;
+    try {
+      await DB.remove(r.id);
+      archiveItems = archiveItems.filter((x) => x.id !== r.id);
+      if (thumbUrls.has(r.id)) { URL.revokeObjectURL(thumbUrls.get(r.id)); thumbUrls.delete(r.id); }
+      updateArchiveCount();
+      state.viewing = null;
+      hideSheet(el.viewer);
+      renderArchive();
+      updateStorageInfo();
+      toast('보관함에서 지웠어요');
+    } catch (e) {
+      console.error(e);
+      toast('지우지 못했어요.');
+    }
+  });
+
+  /* ---------- 장소 관리 화면 ---------- */
+  function renderPlaceList() {
+    const items = places.map((p) => h('div', { class: 'pitem' },
+      h('div', { class: 'txt' },
+        h('div', { class: 'name', text: p.name }),
+        h('div', { class: 'sub', text: p.address || '주소 미등록 · 자동으로 찾은 주소를 써요' }),
+        h('div', { class: 'sub', text: p.lat != null ? '위치 등록됨 · 근처에서 찍으면 자동으로 골라요' : '위치 미등록 · 찍을 때 직접 골라야 해요' })),
+      h('button', { type: 'button', class: 'btn ghost sm', text: '수정', onclick: () => openPlaceForm(p) })));
+    el.placeList.replaceChildren(...(items.length ? items : [h('div', { class: 'empty small', text: '아직 등록한 장소가 없어요.' })]));
+  }
+
+  function openPlaces() {
+    closePlaceForm();
+    renderPlaceList();
+    showSheet(el.places);
+  }
+
+  function updateFormLoc() {
+    const l = state.formLoc;
+    el.pfLocText.textContent = l ? `등록됨 (오차 약 ${Math.round(l.acc || 0)}m)` : '아직 없어요';
+    el.pfLoc.textContent = l ? '다시 등록' : '지금 위치로 등록';
+  }
+
+  function openPlaceForm(p) {
+    state.editingId = p ? p.id : null;
+    state.formLoc = p && p.lat != null ? { lat: p.lat, lon: p.lon, acc: p.acc } : null;
+    el.pfTitle.textContent = p ? '장소 수정' : '새 장소';
+    el.pfName.value = p ? p.name : '';
+    el.pfAddr.value = p ? (p.address || '') : '';
+    el.pfDelete.hidden = !p;
+    updateFormLoc();
+    el.placeForm.hidden = false;
+    el.placeAdd.hidden = true;
+    el.placeForm.scrollIntoView({ block: 'nearest' });
+  }
+
+  function closePlaceForm() {
+    el.placeForm.hidden = true;
+    el.placeAdd.hidden = false;
+    state.editingId = null;
+    state.formLoc = null;
+  }
+
+  el.openPlaces.addEventListener('click', openPlaces);
+  el.placesClose.addEventListener('click', () => { closePlaceForm(); hideSheet(el.places); });
+  el.placeAdd.addEventListener('click', () => openPlaceForm(null));
+  el.pfCancel.addEventListener('click', closePlaceForm);
+  el.pfUseAddr.addEventListener('click', () => {
+    const a = el.addr.value.trim() || state.osmAddress;
+    if (a) el.pfAddr.value = a; else toast('아직 찾은 주소가 없어요. 직접 적어 주세요.');
+  });
+  el.pfLoc.addEventListener('click', () => {
+    const take = (pos) => { state.formLoc = { lat: pos.lat, lon: pos.lon, acc: pos.acc }; updateFormLoc(); };
+    if (state.pos && Date.now() - state.pos.time < 60000) { take(state.pos); return; }
+    if (!('geolocation' in navigator)) { el.pfLocText.textContent = '이 브라우저는 위치 기능이 없어요'; return; }
+    el.pfLocText.textContent = '위치 찾는 중…';
+    navigator.geolocation.getCurrentPosition(
+      (p) => { onPos(p); take(state.pos); },
+      () => { el.pfLocText.textContent = '위치를 못 찾았어요. 위치 권한을 확인해 주세요.'; },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+  });
+  el.pfSave.addEventListener('click', () => {
+    const name = el.pfName.value.trim();
+    if (!name) { toast('장소 이름을 적어 주세요'); el.pfName.focus(); return; }
+    if (places.some((p) => p.name === name && p.id !== state.editingId)) { toast('같은 이름의 장소가 이미 있어요'); return; }
+    const l = state.formLoc;
+    const data = { name, address: el.pfAddr.value.trim(), lat: l ? l.lat : null, lon: l ? l.lon : null, acc: l ? l.acc : null };
+    if (state.editingId) Object.assign(placeById(state.editingId), data);
+    else places.push(Object.assign({ id: 'pl' + Date.now().toString(36) }, data));
+    savePlaces();
+    closePlaceForm();
+    renderPlaceList();
+    placesChanged();
+    toast(`'${name}' 장소를 저장했어요`);
+  });
+  el.pfDelete.addEventListener('click', () => {
+    const p = placeById(state.editingId);
+    if (!p) return;
+    if (!confirm(`'${p.name}' 장소를 지울까요?\n이미 찍은 사진은 지워지지 않고 보관함에서 '기타'로 분류돼요.`)) return;
+    places = places.filter((x) => x.id !== p.id);
+    if (state.placeId === p.id) { state.placeId = null; state.placePicked = false; }
+    savePlaces();
+    closePlaceForm();
+    renderPlaceList();
+    placesChanged();
+  });
+  for (const input of [el.pfName, el.pfAddr]) {
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') input.blur(); });
+  }
 
   /* ---------- 입력 ---------- */
   el.showAddr.checked = store.get('showAddr', true);
@@ -679,33 +1518,40 @@
     state.manual = el.addr.value.trim() !== '';
     store.set('manual', state.manual);
     store.set('address', state.manual ? el.addr.value : '');
-    if (!state.manual) { state.geoAt = null; maybeGeocode(); }
+    if (!state.manual) { state.placePicked = false; autoPickPlace(); maybeGeocode(); }
+    updatePlaceUI();
     updateStatus();
     renderPreview();
   });
+  el.addr.addEventListener('blur', () => { refreshAddrField(); updatePlaceUI(); updateStatus(); renderPreview(); });
+  el.addr.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.addr.blur(); });
   el.showAddr.addEventListener('change', () => {
     store.set('showAddr', el.showAddr.checked);
     el.addrField.classList.toggle('off', !el.showAddr.checked);
     renderPreview();
   });
   el.showCoords.addEventListener('change', () => { store.set('showCoords', el.showCoords.checked); renderPreview(); });
-  el.addr.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.addr.blur(); });
 
   el.refresh.addEventListener('click', () => {
     el.refresh.classList.remove('spin'); void el.refresh.offsetWidth; el.refresh.classList.add('spin');
     state.manual = false;
     store.set('manual', false);
     store.set('address', '');
-    el.addr.value = '';
+    state.placePicked = false;
+    state.osmAddress = '';
     state.geoAt = null;
     state.geoError = null;
+    el.addr.value = '';
     if (state.watchId === null) startGeo();
     if (state.pos && Date.now() - state.pos.time < 60000) {
+      autoPickPlace();
+      refreshAddrField();
       state.lastReq = 0;
-      geocode();
+      if (!placeHasAddress()) geocode();
     } else if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
     }
+    updatePlaceUI();
     updateStatus();
     renderPreview();
   });
@@ -716,7 +1562,7 @@
     el.toast.textContent = msg;
     el.toast.classList.add('show');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
   }
 
   /* ---------- 시작 ---------- */
@@ -727,12 +1573,15 @@
   setInterval(() => {
     if (document.hidden) return;
     syncTimeInputs();
-    if (el.sheet.hidden) renderPreview();
+    if (!anySheet()) renderPreview();
   }, 1000);
 
+  renderAddrList();
+  updatePlaceUI(true);
   updateStatus();
   renderPreview();
   startGeo();
+  loadArchive().catch((e) => console.error('보관함을 열지 못했어요', e));
 })();
 </script>
 </body>
