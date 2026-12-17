@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="스탬프 카메라">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#0e0f11">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>스탬프 카메라</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0e0f11;
+    --card: #17191d;
+    --field: #1f2227;
+    --line: #2b2f36;
+    --text: #f3f4f6;
+    --sub: #9ba1aa;
+    --accent: #ffcc33;
+    --ok: #34c759;
+    --warn: #ffb020;
+    --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); }
+  html.lock, html.lock body { overflow: hidden; }
+  body {
+    font-family: var(--font);
+    max-width: 560px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 112px);
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    word-break: keep-all; /* 한글 단어 중간에서 줄이 안 바뀌게 */
+  }
+  button, label[role="button"] { font: inherit; cursor: pointer; -webkit-user-select: none; user-select: none; }
+
+  .top { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 2px 12px; }
+  .top h1 { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+  .top span { font-size: 13px; color: var(--sub); }
+
+  .preview { position: relative; aspect-ratio: 4 / 3; border-radius: 16px; overflow: hidden; background: #222; }
+  .preview canvas { display: block; width: 100%; height: 100%; }
+  .preview .tag {
+    position: absolute; top: 10px; left: 10px; font-size: 12px; font-weight: 600;
+    padding: 4px 9px; border-radius: 999px; background: rgba(0, 0, 0, .5); color: #fff;
+  }
+
+  .field { margin-top: 16px; transition: opacity .2s; }
+  .field.off { opacity: .45; }
+  .field > label, .field > .flabel { display: block; font-size: 13px; font-weight: 600; color: var(--sub); margin: 0 2px 6px; }
+  .row { display: flex; gap: 8px; }
+  .input {
+    flex: 1; min-width: 0; width: 100%;
+    font: inherit; font-size: 16px; /* 16px 미만이면 iOS가 확대해 버림 */
+    padding: 13px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--field); color: var(--text);
+    outline: none; -webkit-appearance: none; appearance: none;
+  }
+  .input::placeholder { color: #6c727b; }
+  .input:focus { border-color: var(--accent); }
+  .iconbtn {
+    flex: none; width: 50px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--field); color: var(--text); display: grid; place-items: center;
+  }
+  .iconbtn:active { background: #2a2e34; }
+  .iconbtn.spin svg { animation: spin .7s linear; }
+  .status { display: flex; align-items: flex-start; gap: 7px; margin: 7px 2px 0; font-size: 12.5px; line-height: 1.45; color: var(--sub); }
+  .status .dot { flex: none; width: 7px; height: 7px; margin-top: 5px; border-radius: 50%; background: var(--sub); }
+  .status.ok .dot { background: var(--ok); }
+  .status.info .dot { background: var(--accent); }
+  .status.warn { color: var(--warn); }
+  .status.warn .dot { background: var(--warn); }
+
+  .switches { margin-top: 18px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+  .switch { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; font-size: 15px; }
+  .switch + .switch { border-top: 1px solid var(--line); }
+  .switch input {
+    flex: none; position: relative; width: 50px; height: 30px; border-radius: 999px;
+    background: #3a3e46; -webkit-appearance: none; appearance: none; transition: background .2s; cursor: pointer;
+  }
+  .switch input::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .3); transition: transform .2s;
+  }
+  .switch input:checked { background: var(--ok); }
+  .switch input:checked::after { transform: translateX(20px); }
+
+  .timebox { margin-top: 0; }
+  .timebox .manual { display: flex; gap: 8px; padding: 0 12px 12px; }
+  .timebox .manual[hidden] { display: none; }
+  .timebox .manual .input { flex: 1 1 0; min-height: 50px; padding: 13px 10px 13px 12px; text-align: left; }
+  .input::-webkit-date-and-time-value { text-align: left; }
+  .preview .tag.manual { background: var(--accent); color: #111; }
+
+  .note { margin: 18px 4px 0; font-size: 12px; line-height: 1.6; color: var(--sub); }
+
+  .dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 5;
+    padding: 18px 16px calc(env(safe-area-inset-bottom) + 12px);
+    background: linear-gradient(to top, var(--bg) 72%, rgba(14, 15, 17, 0));
+  }
+  .shutter {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    width: 100%; max-width: 528px; height: 60px; margin: 0 auto;
+    border-radius: 18px; background: var(--accent); color: #111; font-size: 18px; font-weight: 700;
+    box-shadow: 0 6px 20px rgba(255, 204, 51, .18);
+  }
+  .shutter:active { transform: scale(.98); }
+  .vh { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+
+  .sheet {
+    position: fixed; inset: 0; z-index: 10; background: #000;
+    display: flex; flex-direction: column;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+  .sheet[hidden] { display: none; }
+  .sheet-top { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; }
+  .sheet-top .title { font-size: 16px; font-weight: 600; }
+  .iconbtn.plain { width: 44px; height: 44px; border: none; background: transparent; }
+  .imgwrap { position: relative; flex: 1; min-height: 0; margin: 0 12px; }
+  .imgwrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .busy {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 14px; color: #c8ccd2; font-size: 14px; background: #000;
+  }
+  .busy[hidden] { display: none; }
+  .spinner { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .18); border-top-color: var(--accent); animation: spin .8s linear infinite; }
+  .hint { padding: 10px 16px 0; text-align: center; font-size: 12.5px; color: var(--sub); }
+  .hint b { color: var(--text); font-weight: 600; }
+  .sheet-actions { display: flex; gap: 10px; padding: 12px 16px 14px; }
+  .btn {
+    flex: 1; height: 56px; border: none; border-radius: 16px; font-size: 16px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn.primary { background: var(--accent); color: #111; }
+  .btn.ghost { background: #24272d; color: #fff; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { opacity: .4; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 100px); z-index: 20;
+    transform: translateX(-50%); max-width: calc(100% - 40px);
+    padding: 10px 16px; border-radius: 999px; background: rgba(44, 47, 53, .97); color: #fff;
+    font-size: 14px; text-align: center; opacity: 0; transition: opacity .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>스탬프 카메라</h1>
+  <span>광고 없는 내 카메라</span>
+</header>
+
+<section class="preview" aria-label="미리보기">
+  <canvas id="preview"></canvas>
+  <span id="previewTag" class="tag">이렇게 찍혀요</span>
+</section>
+
+<div class="field">
+  <div class="flabel">날짜·시간</div>
+  <div class="switches timebox">
+    <label class="switch"><span>자동으로 설정</span><input id="autoTime" type="checkbox" checked></label>
+    <div id="manualTime" class="manual" hidden>
+      <input id="dateIn" class="input" type="date" aria-label="날짜">
+      <input id="timeIn" class="input" type="time" aria-label="시각">
+    </div>
+  </div>
+  <p id="timeStatus" class="status ok"><span class="dot"></span><span id="timeStatusText">휴대폰 시계를 그대로 써요</span></p>
+</div>
+
+<div class="field" id="addrField">
+  <label for="addr">주소</label>
+  <div class="row">
+    <input id="addr" class="input" type="text" placeholder="위치를 찾으면 자동으로 채워져요" autocomplete="off" enterkeyhint="done">
+    <button id="refresh" class="iconbtn" type="button" aria-label="현재 위치로 주소 다시 찾기">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+    </button>
+  </div>
+  <p id="status" class="status"><span class="dot"></span><span id="statusText">위치 찾는 중…</span></p>
+</div>
+
+<div class="switches">
+  <label class="switch"><span>주소 넣기</span><input id="showAddr" type="checkbox" checked></label>
+  <label class="switch"><span>GPS 좌표 넣기</span><input id="showCoords" type="checkbox"></label>
+</div>
+
+<p class="note">
+  사진은 어디에도 올라가지 않고 이 휴대폰 안에서만 만들어져요.
+  주소를 찾을 때만 위치 좌표를 OpenStreetMap에 보내요.<br>
+  주소 정보 © OpenStreetMap 기여자
+</p>
+
+<div class="dock">
+  <label for="file" class="shutter" role="button">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7.5 6.5H4a2 2 0 0 0-2 2V18a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8.5a2 2 0 0 0-2-2h-3.5z"/><circle cx="12" cy="13" r="3.5"/></svg>
+    촬영하기
+  </label>
+</div>
+<input id="file" class="vh" type="file" accept="image/*" capture="environment" tabindex="-1">
+
+<div id="sheet" class="sheet" hidden role="dialog" aria-modal="true" aria-label="찍은 사진">
+  <div class="sheet-top">
+    <button id="close" class="iconbtn plain" type="button" aria-label="닫기">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+    <span class="title">찍은 사진</span>
+    <span style="width:44px"></span>
+  </div>
+  <div class="imgwrap">
+    <img id="resultImg" alt="날짜와 주소가 들어간 사진">
+    <div id="busy" class="busy"><div class="spinner"></div><span>사진에 정보 넣는 중…</span></div>
+  </div>
+  <p class="hint">사진 저장 → <b>이미지 저장</b>을 누르면 사진 앱에 들어가요</p>
+  <div class="sheet-actions">
+    <label for="file" class="btn ghost" role="button">다시 찍기</label>
+    <button id="save" class="btn primary" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+      사진 저장
+    </button>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const $ = (s) => document.querySelector(s);
+  const KEY = 'stampcam.';
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(KEY + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) { /* 저장 공간 없음: 무시 */ } }
+  };
+
+  const el = {
+    preview: $('#preview'), previewTag: $('#previewTag'),
+    autoTime: $('#autoTime'), manualTime: $('#manualTime'), dateIn: $('#dateIn'), timeIn: $('#timeIn'),
+    timeStatus: $('#timeStatus'), timeStatusText: $('#timeStatusText'),
+    addrField: $('#addrField'), addr: $('#addr'), refresh: $('#refresh'),
+    status: $('#status'), statusText: $('#statusText'),
+    showAddr: $('#showAddr'), showCoords: $('#showCoords'), file: $('#file'),
+    sheet: $('#sheet'), resultImg: $('#resultImg'), busy: $('#busy'),
+    save: $('#save'), close: $('#close'), toast: $('#toast')
+  };
+
+  // iOS Safari 캔버스 최대 면적(약 1677만 화소)보다 작게
+  const MAX_PX = 16000000;
+  const FONT = '-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif';
+  const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+  const pad2 = (n) => String(n).padStart(2, '0');
+
+  const state = {
+    manual: store.get('manual', false), // 주소를 직접 입력했는지
+    autoTime: store.get('autoTime', true), // 날짜·시간 자동 설정 (기본값)
+    timeOffset: store.get('timeOffset', 0), // 직접 지정한 시각 - 실제 시각 (밀리초)
+    pos: null,          // { lat, lon, acc, time }
+    geoAt: null,        // 마지막으로 주소를 찾은 좌표
+    geoError: null,
+    geocoding: false,
+    watchId: null,
+    lastReq: 0,
+    retryTimer: null,
+    blob: null, url: null, name: ''
+  };
+
+  /* ---------- 날짜 ---------- */
+  function fmt(d) {
+    const y = d.getFullYear(), mo = pad2(d.getMonth() + 1), da = pad2(d.getDate());
+    const h = pad2(d.getHours()), mi = pad2(d.getMinutes()), s = pad2(d.getSeconds());
+    return {
+      time: `${h}:${mi}`,
+      date: `${y}.${mo}.${da}`,
+      weekday: `${WEEKDAYS[d.getDay()]}요일`,
+      file: `${y}${mo}${da}_${h}${mi}${s}`
+    };
+  }
+
+  /* ---------- 글자 줄바꿈 ---------- */
+  function wrap(ctx, text, maxW) {
+    const out = [];
+    for (const para of String(text).split(/\n/)) {
+      let line = '';
+      for (const tok of para.split(/(\s+)/)) {
+        if (!tok) continue;
+        if (ctx.measureText(line + tok).width <= maxW) { line += tok; continue; }
+        if (line.trim()) { out.push(line.trim()); line = ''; }
+        for (const ch of tok.replace(/^\s+/, '')) { // 한 단어가 너무 길면 글자 단위로 자름
+          if (line && ctx.measureText(line + ch).width > maxW) { out.push(line); line = ''; }
+          line += ch;
+        }
+      }
+      if (line.trim()) out.push(line.trim());
+    }
+    return out;
+  }
+
+  /* ---------- 사진 위에 정보 그리기 ---------- */
+  function drawStamp(ctx, W, H, info) {
+    const u = Math.min(W, H) / 1000;           // 사진 짧은 변 기준 크기 단위
+    const pad = 38 * u, maxW = W - pad * 2;
+    const ts = 112 * u;                         // 시간 글자 크기
+    const ds = 38 * u;                          // 날짜 글자 크기
+    const ls = 37 * u, lh = ls * 1.34;          // 주소 글자 크기, 줄 간격
+    const gap = 18 * u;
+    const f = fmt(info.time);
+
+    const lines = [];
+    const push = (text, weight, alpha, max) => {
+      ctx.font = `${weight} ${ls}px ${FONT}`;
+      wrap(ctx, text, maxW).slice(0, max).forEach((t) => lines.push({ t, weight, alpha }));
+    };
+    if (info.address) push(info.address, 500, 1, 3);
+    if (info.coords) push(info.coords, 400, 0.8, 1);
+
+    const headH = ts * 0.74;
+    const bodyH = lines.length ? gap + lines.length * lh : 0;
+    const bandH = pad + headH + bodyH + pad * 0.85;
+    const top = H - bandH;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+    ctx.fillRect(0, top, W, bandH);
+
+    const shadow = () => { ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 4 * u; ctx.shadowOffsetY = 1.5 * u; };
+    const noShadow = () => { ctx.shadowColor = 'transparent'; };
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#fff';
+    shadow();
+
+    const y0 = top + pad, base = y0 + headH;
+    ctx.font = `700 ${ts}px ${FONT}`;
+    ctx.fillText(f.time, pad, base);
+
+    const barX = pad + ctx.measureText(f.time).width + 24 * u;
+    noShadow();
+    ctx.fillStyle = '#FFCC33';
+    ctx.fillRect(barX, y0 + 2 * u, 6 * u, headH - 2 * u);
+    shadow();
+    ctx.fillStyle = '#fff';
+
+    const dx = barX + 24 * u;
+    ctx.font = `600 ${ds}px ${FONT}`;
+    ctx.fillText(f.date, dx, y0 + ds * 0.8);
+    ctx.font = `400 ${ds}px ${FONT}`;
+    ctx.globalAlpha = 0.9;
+    ctx.fillText(f.weekday, dx, base);
+    ctx.globalAlpha = 1;
+
+    let y = base + gap + ls * 0.95;
+    for (const L of lines) {
+      ctx.font = `${L.weight} ${ls}px ${FONT}`;
+      ctx.globalAlpha = L.alpha;
+      ctx.fillText(L.t, pad, y);
+      y += lh;
+    }
+    ctx.restore();
+  }
+
+  function currentInfo(time) {
+    const p = state.pos;
+    return {
+      time,
+      address: el.showAddr.checked ? el.addr.value.trim() : '',
+      coords: el.showCoords.checked && p ? `GPS ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)}` : ''
+    };
+  }
+
+  /* ---------- 날짜·시간 (자동 / 직접 지정) ---------- */
+  // 직접 지정하면 휴대폰 설정에서 시간을 바꿨을 때처럼 그 시각부터 시계가 계속 흘러감
+  const stampNow = (base = Date.now()) => new Date(base + (state.autoTime ? 0 : state.timeOffset));
+
+  function syncTimeInputs(force) {
+    if (state.autoTime) return;
+    const d = stampNow();
+    const dv = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    const tv = `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    // 고르는 중인 칸은 건드리지 않음
+    if ((force || document.activeElement !== el.dateIn) && el.dateIn.value !== dv) el.dateIn.value = dv;
+    if ((force || document.activeElement !== el.timeIn) && el.timeIn.value !== tv) el.timeIn.value = tv;
+  }
+
+  function applyManualTime(keepSeconds) {
+    const [y, mo, d] = el.dateIn.value.split('-').map(Number);
+    const [h, mi] = el.timeIn.value.split(':').map(Number);
+    if (!y || !mo || !d || Number.isNaN(h) || Number.isNaN(mi)) return; // 아직 다 안 고른 값은 무시
+    const sec = keepSeconds ? stampNow().getSeconds() : 0;
+    state.timeOffset = new Date(y, mo - 1, d, h, mi, sec).getTime() - Date.now();
+    store.set('timeOffset', state.timeOffset);
+    renderPreview();
+  }
+
+  function updateTimeUI() {
+    const manual = !state.autoTime;
+    el.autoTime.checked = !manual;
+    el.manualTime.hidden = !manual;
+    el.previewTag.textContent = manual ? '시간 직접 지정 중' : '이렇게 찍혀요';
+    el.previewTag.classList.toggle('manual', manual);
+    el.timeStatusText.textContent = manual
+      ? '지정한 시각부터 시계가 계속 흘러가요. 다 쓰면 자동으로 다시 켜 두세요.'
+      : '휴대폰 시계를 그대로 써요';
+    el.timeStatus.className = 'status ' + (manual ? 'info' : 'ok');
+  }
+
+  /* ---------- 미리보기 ---------- */
+  function drawPlaceholder(ctx, W, H) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#56708c');
+    g.addColorStop(0.56, '#a9bccb');
+    g.addColorStop(0.561, '#5a6452');
+    g.addColorStop(1, '#353d31');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(38, 46, 58, 0.55)';
+    [[0.06, 0.30, 0.13], [0.21, 0.20, 0.10], [0.33, 0.36, 0.15], [0.58, 0.25, 0.12], [0.74, 0.16, 0.17]]
+      .forEach(([x, y, w]) => ctx.fillRect(x * W, y * H, w * W, (0.561 - y) * H));
+  }
+
+  function renderPreview() {
+    const c = el.preview;
+    const r = c.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    const W = Math.round(r.width * dpr), H = Math.round(r.height * dpr);
+    if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const ctx = c.getContext('2d');
+    drawPlaceholder(ctx, W, H);
+    drawStamp(ctx, W, H, currentInfo(stampNow()));
+  }
+
+  /* ---------- 상태 표시 ---------- */
+  function setStatus(text, kind) {
+    el.statusText.textContent = text;
+    el.status.className = 'status' + (kind ? ' ' + kind : '');
+  }
+  function updateStatus() {
+    if (state.manual) return setStatus('직접 입력한 주소예요. 오른쪽 버튼을 누르면 현재 위치로 다시 찾아요.', 'info');
+    if (state.geoError) return setStatus(state.geoError, 'warn');
+    if (!state.pos) return setStatus('위치 찾는 중…');
+    if (!el.addr.value.trim()) return setStatus('주소 찾는 중…');
+    setStatus(`현재 위치 기준 · 오차 약 ${Math.round(state.pos.acc)}m`, 'ok');
+  }
+
+  /* ---------- 위치 ---------- */
+  function startGeo() {
+    if (!('geolocation' in navigator)) {
+      state.geoError = '이 브라우저는 위치 기능을 지원하지 않아요. 주소를 직접 입력해 주세요.';
+      return updateStatus();
+    }
+    if (state.watchId !== null) return;
+    state.watchId = navigator.geolocation.watchPosition(onPos, onPosErr,
+      { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+  }
+  function stopGeo() {
+    if (state.watchId !== null) { navigator.geolocation.clearWatch(state.watchId); state.watchId = null; }
+  }
+  function onPos(p) {
+    const { latitude: lat, longitude: lon, accuracy: acc } = p.coords;
+    state.pos = { lat, lon, acc, time: Date.now() };
+    state.geoError = null;
+    maybeGeocode();
+    updateStatus();
+    renderPreview();
+  }
+  function onPosErr(e) {
+    if (e.code === 1) {
+      stopGeo();
+      state.geoError = '위치 권한이 꺼져 있어요. 설정 → 개인정보 보호 및 보안 → 위치 서비스 → Safari 웹 사이트에서 허용해 주세요. 주소를 직접 입력해도 돼요.';
+    } else if (!state.pos) {
+      state.geoError = '위치를 아직 못 찾았어요. 밖으로 나가 보거나 주소를 직접 입력해 주세요.';
+    }
+    updateStatus();
+  }
+  function dist(a, b) {
+    const R = 6371000, rad = (x) => x * Math.PI / 180;
+    const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+    const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+
+  /* ---------- 좌표 → 주소 (OpenStreetMap Nominatim) ---------- */
+  function formatKoAddress(a, fallback) {
+    if (!a) return fallback || '';
+    const parts = [];
+    const add = (v) => { if (v && !parts.includes(v)) parts.push(v); };
+    add(a.province || a.state);
+    add(a.city);
+    add(a.county);
+    add(a.borough || a.city_district || a.district);
+    // 분당처럼 suburb에 넓은 지역 이름이 들어오는 곳이 있어서 quarter(동)를 먼저 씀
+    const dong = a.quarter || a.suburb || a.neighbourhood || '';
+    if (a.road) {
+      add(a.town);                                    // 읍·면
+      add(a.road + (a.house_number ? ' ' + a.house_number : ''));
+      let s = parts.join(' ');
+      if (dong && !parts.includes(dong)) s += ` (${dong})`;
+      return s;
+    }
+    add(a.town);
+    add(a.village);
+    add(dong);
+    let s = parts.join(' ');
+    if (a.house_number) s += ' ' + a.house_number;
+    return s || fallback || '';
+  }
+
+  async function geocode() {
+    const p = state.pos;
+    if (!p || state.geocoding) return;
+    state.geocoding = true;
+    state.lastReq = Date.now();
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 10000);
+    try {
+      const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=ko'
+        + `&lat=${p.lat.toFixed(6)}&lon=${p.lon.toFixed(6)}`;
+      const res = await fetch(url, { signal: ctrl.signal, headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const j = await res.json();
+      const text = formatKoAddress(j.address, j.display_name);
+      if (!state.manual && text) {
+        el.addr.value = text;
+        state.geoAt = { lat: p.lat, lon: p.lon };
+        state.geoError = null;
+      }
+    } catch (e) {
+      if (!state.manual) {
+        state.geoError = navigator.onLine === false
+          ? '인터넷 연결이 없어 주소를 못 찾았어요. 주소를 직접 입력해도 돼요.'
+          : '주소를 못 찾았어요. 오른쪽 버튼을 다시 누르거나 직접 입력해 주세요.';
+      }
+    } finally {
+      clearTimeout(timer);
+      state.geocoding = false;
+      updateStatus();
+      renderPreview();
+    }
+  }
+
+  function maybeGeocode() {
+    if (state.manual || !state.pos) return;
+    if (state.geoAt && el.addr.value.trim() && dist(state.geoAt, state.pos) < 30) return; // 30m 안 움직였으면 그대로
+    const wait = 5000 - (Date.now() - state.lastReq);                                     // 5초에 한 번까지만
+    if (wait > 0) {
+      if (!state.retryTimer) state.retryTimer = setTimeout(() => { state.retryTimer = null; maybeGeocode(); }, wait);
+      return;
+    }
+    geocode();
+  }
+
+  /* ---------- 촬영 → 사진 만들기 ---------- */
+  function loadImg(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('이미지를 열 수 없어요'));
+      img.src = src;
+    });
+  }
+
+  async function stampFile(file, info) {
+    const src = URL.createObjectURL(file);
+    try {
+      const img = await loadImg(src);
+      let w = img.naturalWidth, h = img.naturalHeight;
+      const k = Math.min(1, Math.sqrt(MAX_PX / (w * h)));
+      w = Math.floor(w * k); h = Math.floor(h * k);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      drawStamp(ctx, w, h, info);
+      const blob = await new Promise((resolve, reject) =>
+        c.toBlob((b) => (b ? resolve(b) : reject(new Error('사진을 만들지 못했어요'))), 'image/jpeg', 0.92));
+      c.width = c.height = 1; // iOS 메모리 바로 돌려주기
+      return blob;
+    } finally {
+      URL.revokeObjectURL(src);
+    }
+  }
+
+  function openSheet() { el.sheet.hidden = false; document.documentElement.classList.add('lock'); }
+  function closeSheet() { el.sheet.hidden = true; document.documentElement.classList.remove('lock'); }
+
+  function setResult(blob, time) {
+    if (state.url) URL.revokeObjectURL(state.url);
+    state.blob = blob;
+    state.url = URL.createObjectURL(blob);
+    state.name = `stamp_${fmt(time).file}.jpg`;
+    el.resultImg.src = state.url;
+  }
+
+  el.file.addEventListener('change', async () => {
+    const file = el.file.files && el.file.files[0];
+    if (!file) return;
+    const now = Date.now();
+    // 방금 찍은 사진이면 파일이 만들어진 시각(=찍은 시각)을 기준으로 씀
+    const base = file.lastModified && Math.abs(now - file.lastModified) < 10 * 60 * 1000 ? file.lastModified : now;
+    const time = stampNow(base);
+    const info = currentInfo(time);
+    openSheet();
+    el.busy.hidden = false;
+    el.save.disabled = true;
+    try {
+      setResult(await stampFile(file, info), time);
+      el.save.disabled = false;
+    } catch (err) {
+      console.error(err);
+      closeSheet();
+      toast('사진을 처리하지 못했어요. 다시 찍어 주세요.');
+    } finally {
+      el.busy.hidden = true;
+      el.file.value = '';
+    }
+  });
+
+  /* ---------- 저장 ---------- */
+  function download() {
+    const a = document.createElement('a');
+    a.href = state.url;
+    a.download = state.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+
+  el.save.addEventListener('click', async () => {
+    if (!state.blob) return;
+    const file = new File([state.blob], state.name, { type: 'image/jpeg' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        toast('완료!');
+      } catch (e) {
+        if (e && e.name !== 'AbortError') download();
+      }
+    } else {
+      download();
+    }
+  });
+
+  el.close.addEventListener('click', closeSheet);
+
+  /* ---------- 입력 ---------- */
+  el.showAddr.checked = store.get('showAddr', true);
+  el.showCoords.checked = store.get('showCoords', false);
+  if (state.manual) el.addr.value = store.get('address', '');
+  el.addrField.classList.toggle('off', !el.showAddr.checked);
+  updateTimeUI();
+  syncTimeInputs(true);
+
+  el.autoTime.addEventListener('change', () => {
+    state.autoTime = el.autoTime.checked;
+    if (!state.autoTime) state.timeOffset = 0; // 끄면 지금 시각에서 시작해서 고치게 함
+    store.set('autoTime', state.autoTime);
+    store.set('timeOffset', state.timeOffset);
+    updateTimeUI();
+    syncTimeInputs(true);
+    renderPreview();
+  });
+  for (const ev of ['input', 'change']) {
+    el.dateIn.addEventListener(ev, () => applyManualTime(true));   // 날짜만 바꾸면 초는 그대로
+    el.timeIn.addEventListener(ev, () => applyManualTime(false));  // 시각을 바꾸면 0초부터
+  }
+  el.dateIn.addEventListener('blur', () => syncTimeInputs(true));  // 빈칸으로 두고 나가면 되돌림
+  el.timeIn.addEventListener('blur', () => syncTimeInputs(true));
+
+  el.addr.addEventListener('input', () => {
+    state.manual = el.addr.value.trim() !== '';
+    store.set('manual', state.manual);
+    store.set('address', state.manual ? el.addr.value : '');
+    if (!state.manual) { state.geoAt = null; maybeGeocode(); }
+    updateStatus();
+    renderPreview();
+  });
+  el.showAddr.addEventListener('change', () => {
+    store.set('showAddr', el.showAddr.checked);
+    el.addrField.classList.toggle('off', !el.showAddr.checked);
+    renderPreview();
+  });
+  el.showCoords.addEventListener('change', () => { store.set('showCoords', el.showCoords.checked); renderPreview(); });
+  el.addr.addEventListener('keydown', (e) => { if (e.key === 'Enter') el.addr.blur(); });
+
+  el.refresh.addEventListener('click', () => {
+    el.refresh.classList.remove('spin'); void el.refresh.offsetWidth; el.refresh.classList.add('spin');
+    state.manual = false;
+    store.set('manual', false);
+    store.set('address', '');
+    el.addr.value = '';
+    state.geoAt = null;
+    state.geoError = null;
+    if (state.watchId === null) startGeo();
+    if (state.pos && Date.now() - state.pos.time < 60000) {
+      state.lastReq = 0;
+      geocode();
+    } else if ('geolocation' in navigator) {
+      navigator.geolocation.getCurrentPosition(onPos, onPosErr, { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 });
+    }
+    updateStatus();
+    renderPreview();
+  });
+
+  /* ---------- 알림 ---------- */
+  let toastTimer = null;
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2200);
+  }
+
+  /* ---------- 시작 ---------- */
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stopGeo(); else { startGeo(); renderPreview(); }
+  });
+  window.addEventListener('resize', renderPreview);
+  setInterval(() => {
+    if (document.hidden) return;
+    syncTimeInputs();
+    if (el.sheet.hidden) renderPreview();
+  }, 1000);
+
+  updateStatus();
+  renderPreview();
+  startGeo();
+})();
+</script>
+</body>
+</html>

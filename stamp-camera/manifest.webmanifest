@@ -1,0 +1,15 @@
+{
+  "name": "스탬프 카메라",
+  "short_name": "스탬프 카메라",
+  "description": "사진에 날짜, 시간, 주소, 메모를 넣어 주는 광고 없는 카메라",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e0f11",
+  "theme_color": "#0e0f11",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
